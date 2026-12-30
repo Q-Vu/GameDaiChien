@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS PULSE — Đấu Trường Hành Động Đa Người Chơi</title>
+  <meta name="description" content="Game hành động đấu trường nhiều người chơi hiện đại: tiêu diệt, hồi máu, cứu đồng đội, lập liên minh và phản bội trực tuyến." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Fullscreen Game Canvas -->
+  <canvas id="gameCanvas"></canvas>
+
+  <!-- Subtle vignette overlay -->
+  <div class="vignette"></div>
+
+  <!-- LOBBY OVERLAY -->
+  <div id="lobbyOverlay" class="overlay">
+    <div class="lobby-card">
+      <div class="brand-row">
+        <div class="logo-orb"></div>
+        <div>
+          <h1 class="game-title">NEXUS <span>PULSE</span></h1>
+          <p class="game-subtitle">Đấu trường hành động • Tiêu diệt <b>HOẶC</b> Hỗ trợ lẫn nhau</p>
+        </div>
+        <div id="serverBadge" class="status-pill checking" title="Bấm để cấu hình URL máy chủ Online Multiplayer" style="cursor:pointer;">Đang kết nối...</div>
+      </div>
+
+      <div class="lobby-grid">
+        <!-- Left column: identity & archetype -->
+        <div class="lobby-section">
+          <label class="field-label" for="playerNameInput">Tên chiến binh</label>
+          <input id="playerNameInput" class="text-input" type="text" maxlength="14" placeholder="Nhập tên của bạn..." autocomplete="off" />
+
+          <div class="field-label" style="margin-top:14px;">Chọn lớp nhân vật</div>
+          <div id="archetypeCards" class="arch-grid">
+            <button type="button" class="arch-card active" data-arch="vanguard">
+              <div class="arch-head">
+                <span class="arch-dot" style="background:#38bdf8;box-shadow:0 0 12px #38bdf8;"></span>
+                <strong>Tiên Phong</strong>
+              </div>
+              <div class="arch-role">Cân bằng • Giáp dày</div>
+              <div class="stat-bar"><span>HP</span><div><i style="width:92%;background:#38bdf8;"></i></div></div>
+              <div class="stat-bar"><span>Sát thương</span><div><i style="width:74%;background:#38bdf8;"></i></div></div>
+              <div class="stat-bar"><span>Hồi máu</span><div><i style="width:52%;background:#34d399;"></i></div></div>
+            </button>
+            <button type="button" class="arch-card" data-arch="striker">
+              <div class="arch-head">
+                <span class="arch-dot" style="background:#fb7185;box-shadow:0 0 12px #fb7185;"></span>
+                <strong>Sát Thủ</strong>
+              </div>
+              <div class="arch-role">Bắn nhanh • Cơ động</div>
+              <div class="stat-bar"><span>HP</span><div><i style="width:62%;background:#fb7185;"></i></div></div>
+              <div class="stat-bar"><span>Sát thương</span><div><i style="width:95%;background:#fb7185;"></i></div></div>
+              <div class="stat-bar"><span>Hồi máu</span><div><i style="width:40%;background:#34d399;"></i></div></div>
+            </button>
+            <button type="button" class="arch-card" data-arch="medic">
+              <div class="arch-head">
+                <span class="arch-dot" style="background:#34d399;box-shadow:0 0 12px #34d399;"></span>
+                <strong>Hộ Vệ</strong>
+              </div>
+              <div class="arch-role">Hồi siêu tốc • Cứu nhanh</div>
+              <div class="stat-bar"><span>HP</span><div><i style="width:74%;background:#34d399;"></i></div></div>
+              <div class="stat-bar"><span>Sát thương</span><div><i style="width:58%;background:#38bdf8;"></i></div></div>
+              <div class="stat-bar"><span>Hồi máu</span><div><i style="width:98%;background:#34d399;"></i></div></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right column: mode & play actions -->
+        <div class="lobby-section">
+          <div class="field-label">Chế độ chơi</div>
+          <div class="mode-toggle">
+            <button type="button" class="mode-btn active" data-mode="team">
+              <strong>⚔️ Đội Đấu</strong>
+              <span>Lam vs Hồng • Chiếm khu trung tâm</span>
+            </button>
+            <button type="button" class="mode-btn" data-mode="ffa">
+              <strong>🤝 Loạn Đấu Pact</strong>
+              <span>Tự do • Liên minh hoặc phản bội!</span>
+            </button>
+          </div>
+
+          <div class="action-stack">
+            <button type="button" id="quickMatchBtn" class="btn btn-primary">
+              ⚡ Chơi Ngay Online
+            </button>
+            <div class="btn-row">
+              <button type="button" id="createRoomBtn" class="btn btn-secondary">➕ Tạo Phòng</button>
+              <button type="button" id="offlinePlayBtn" class="btn btn-ghost">🤖 Đấu Với Bot</button>
+            </div>
+            <div class="join-row">
+              <input id="roomCodeInput" class="text-input code-input" type="text" maxlength="6" placeholder="MÃ PHÒNG (VD: A4K9)" autocomplete="off" />
+              <button type="button" id="joinRoomBtn" class="btn btn-accent">Vào Phòng</button>
+            </div>
+          </div>
+
+          <div id="lobbyError" class="lobby-error" hidden></div>
+
+          <div class="public-rooms">
+            <div class="rooms-header">
+              <span>Phòng đang mở</span>
+              <button type="button" id="refreshRoomsBtn" class="link-btn">Làm mới</button>
+            </div>
+            <div id="roomsList" class="rooms-list">
+              <div class="rooms-empty">Chưa có phòng online nào — bấm Tạo Phòng hoặc Chơi Ngay!</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="controls-strip">
+        <span><kbd>WASD</kbd> Di chuyển</span>
+        <span><kbd>Chuột trái</kbd> Bắn tiêu diệt</span>
+        <span><kbd>Chuột phải</kbd> / <kbd>E</kbd> Hồi máu • Cứu • Lập Pact</span>
+        <span><kbd>Space</kbd> Lướt</span>
+        <span><kbd>Q</kbd> Siêu năng lượng</span>
+        <span><kbd>B</kbd> Rời liên minh</span>
+        <span><kbd>Tab</kbd> Bảng điểm</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- IN-GAME HUD -->
+  <div id="hud" class="hud" hidden>
+    <!-- Top Bar -->
+    <div class="hud-top">
+      <div class="hud-left-top">
+        <div id="roomPill" class="hud-pill clickable" title="Bấm để chép link mời bạn bè">
+          <span class="pill-label">PHÒNG</span>
+          <strong id="hudRoomCode">BOT</strong>
+          <span class="copy-tag">Mời</span>
+        </div>
+        <div id="pingPill" class="hud-pill mono">0 ms</div>
+      </div>
+
+      <div id="scoreBoardTop" class="score-center">
+        <div class="team-score cyan">
+          <span class="t-name">LAM</span>
+          <strong id="cyanScore">0</strong>
+        </div>
+        <div class="timer-box">
+          <div id="roundTimer" class="timer-text">03:00</div>
+          <div id="zoneStatus" class="zone-pill">Khu Trung Tâm</div>
+        </div>
+        <div class="team-score coral">
+          <strong id="coralScore">0</strong>
+          <span class="t-name">HỒNG</span>
+        </div>
+      </div>
+
+      <div id="ffaScoreTop" class="score-center ffa-top" hidden>
+        <div class="leader-box">
+          <span class="pill-label">DẪN ĐẦU</span>
+          <strong id="ffaLeaderText">—</strong>
+        </div>
+        <div class="timer-box">
+          <div id="roundTimerFfa" class="timer-text">03:00</div>
+          <div id="zoneStatusFfa" class="zone-pill">Loạn Đấu Pact</div>
+        </div>
+        <div class="leader-box">
+          <span class="pill-label">ĐIỂM BẠN</span>
+          <strong id="ffaMyScore">0</strong>
+        </div>
+      </div>
+
+      <div class="hud-right-top">
+        <button type="button" id="scoreboardToggleBtn" class="icon-btn" title="Bảng điểm (Tab)">📊</button>
+        <button type="button" id="muteBtn" class="icon-btn" title="Tắt/Bật âm thanh">🔊</button>
+        <button type="button" id="leaveBtn" class="icon-btn danger" title="Rời trận">✕</button>
+      </div>
+    </div>
+
+    <!-- Kill & Event Feed -->
+    <div id="killFeed" class="kill-feed"></div>
+
+    <!-- Toast Notification -->
+    <div id="toastBanner" class="toast-banner" hidden></div>
+
+    <!-- Minimap Radar -->
+    <div class="minimap-wrap">
+      <canvas id="minimapCanvas" width="180" height="120"></canvas>
+    </div>
+
+    <!-- Bottom Action Bar -->
+    <div class="hud-bottom">
+      <div id="pactStatusChip" class="pact-chip" hidden>
+        <span class="pact-heart">🤝</span>
+        <span id="pactPartnerName">Liên minh</span>
+        <kbd>B</kbd>
+      </div>
+
+      <div class="bars-panel">
+        <div class="hp-meta">
+          <span id="hudPlayerName">Chiến Binh</span>
+          <span id="hudHpText" class="mono">160/160</span>
+        </div>
+        <div class="bar-track shield-track">
+          <div id="shieldBar" class="bar-fill shield-fill" style="width:100%"></div>
+        </div>
+        <div class="bar-track hp-track">
+          <div id="hpBar" class="bar-fill hp-fill" style="width:100%"></div>
+        </div>
+        <div id="downedNotice" class="downed-notice" hidden>
+          ⚠ BẠN ĐANG GỤC NGÃ — BÒ VỀ ĐỒNG ĐỘI ĐỂ ĐƯỢC CỨU!
+        </div>
+      </div>
+
+      <div class="skills-row">
+        <div class="skill-slot" id="skillBeam" title="Giữ chuột phải hoặc E để Hồi máu / Cứu / Lập Pact">
+          <span class="skill-key">RMB / E</span>
+          <span class="skill-icon">💚</span>
+          <span class="skill-label">Hỗ Trợ</span>
+        </div>
+        <div class="skill-slot" id="skillDash" title="Nhấn Space để lướt né đòn">
+          <span class="skill-key">SPACE</span>
+          <span class="skill-icon">💨</span>
+          <span id="dashCdText" class="skill-label">Sẵn sàng</span>
+          <div id="dashCdOverlay" class="cd-overlay"></div>
+        </div>
+        <div class="skill-slot ult-slot" id="skillUlt" title="Nhấn Q khi đầy 100% để tung Pulse Nova">
+          <span class="skill-key">Q</span>
+          <span class="skill-icon">⚡</span>
+          <span id="ultPctText" class="skill-label">25%</span>
+          <div id="ultFillOverlay" class="ult-overlay" style="height:25%"></div>
+        </div>
+      </div>
+
+      <div class="emotes-bar" id="emotesBar">
+        <button type="button" data-emote="🆘 Cứu tôi!" title="1">1 🆘</button>
+        <button type="button" data-emote="🤝 Lập liên minh!" title="2">2 🤝</button>
+        <button type="button" data-emote="⚔️ Tấn công!" title="3">3 ⚔️</button>
+        <button type="button" data-emote="🛡️ Giữ khu trung tâm!" title="4">4 🛡️</button>
+        <button type="button" data-emote="🔥 Tuyệt vời!" title="5">5 🔥</button>
+      </div>
+    </div>
+
+    <!-- Respawn overlay -->
+    <div id="respawnOverlay" class="respawn-overlay" hidden>
+      <div class="respawn-box">
+        <div class="respawn-title">ĐÃ BỊ HẠ GỤC</div>
+        <div class="respawn-count">Hồi sinh sau <strong id="respawnSec">3</strong>s</div>
+      </div>
+    </div>
+
+    <!-- Touch controls (shown automatically on coarse pointer/mobile) -->
+    <div id="touchControls" class="touch-controls" hidden>
+      <div id="moveStick" class="stick-zone left-stick">
+        <div class="stick-knob"></div>
+      </div>
+      <div class="touch-actions">
+        <button type="button" id="touchSupportBtn" class="touch-btn support">💚</button>
+        <button type="button" id="touchDashBtn" class="touch-btn dash">💨</button>
+        <button type="button" id="touchUltBtn" class="touch-btn ult">⚡</button>
+      </div>
+      <div id="aimStick" class="stick-zone right-stick">
+        <div class="stick-knob aim-knob"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCOREBOARD / PAUSE / HOST CONTROLS MODAL (TAB) -->
+  <div id="scoreboardModal" class="overlay modal-soft" hidden>
+    <div class="board-card">
+      <div class="board-head">
+        <h2>Bảng Điểm Trận Đấu</h2>
+        <button type="button" id="closeBoardBtn" class="icon-btn">✕</button>
+      </div>
+
+      <div class="quick-switch-row">
+        <div class="qs-group">
+          <span>Đổi lớp nhân vật:</span>
+          <button type="button" class="mini-btn" data-switch-arch="vanguard">Tiên Phong</button>
+          <button type="button" class="mini-btn" data-switch-arch="striker">Sát Thủ</button>
+          <button type="button" class="mini-btn" data-switch-arch="medic">Hộ Vệ</button>
+        </div>
+        <div id="teamSwitchGroup" class="qs-group">
+          <span>Đổi đội:</span>
+          <button type="button" class="mini-btn cyan" data-switch-team="cyan">Lam</button>
+          <button type="button" class="mini-btn coral" data-switch-team="coral">Hồng</button>
+        </div>
+      </div>
+
+      <div id="hostControlsRow" class="host-controls" hidden>
+        <span>Điều khiển chủ phòng:</span>
+        <button type="button" class="mini-btn" id="hostModeTeam">Đội Đấu</button>
+        <button type="button" class="mini-btn" id="hostModeFfa">Loạn Đấu Pact</button>
+        <label class="bot-label">Bot:
+          <select id="hostBotCount">
+            <option value="0">0</option>
+            <option value="2">2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5" selected>5</option>
+            <option value="6">6</option>
+            <option value="7">7</option>
+          </select>
+        </label>
+        <button type="button" class="mini-btn accent" id="hostRestartBtn">Chơi Lại</button>
+      </div>
+
+      <table class="score-table">
+        <thead>
+          <tr>
+            <th>Chiến binh</th>
+            <th>Lớp</th>
+            <th>Điểm</th>
+            <th>Hạ</th>
+            <th>Chết</th>
+            <th>Hỗ trợ</th>
+            <th>Cứu</th>
+            <th>Hồi máu</th>
+          </tr>
+        </thead>
+        <tbody id="scoreTableBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- END OF ROUND PODIUM -->
+  <div id="roundEndOverlay" class="overlay modal-soft" hidden>
+    <div class="end-card">
+      <div class="trophy-icon">🏆</div>
+      <h2 id="endWinnerLabel">Đội Lam Chiến Thắng!</h2>
+      <p class="end-sub">Trận mới bắt đầu sau <strong id="endCountdown">9</strong> giây</p>
+      <div id="endAwards" class="awards-grid"></div>
+      <div class="end-actions">
+        <button type="button" id="endRestartBtn" class="btn btn-primary">↻ Đấu Lại Ngay</button>
+        <button type="button" id="endLobbyBtn" class="btn btn-ghost">Về Sảnh</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Optional Socket.IO client loaded dynamically when server is reachable -->
+  <script src="./js/config.js"></script>
+  <script src="./js/shared-engine.js"></script>
+  <script src="./js/audio.js"></script>
+  <script src="./js/renderer.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

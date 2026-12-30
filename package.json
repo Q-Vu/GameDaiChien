@@ -1,0 +1,29 @@
+{
+  "name": "nexus-pulse",
+  "version": "1.0.0",
+  "description": "Modern multiplayer top-down action arena where players can eliminate OR support, heal, revive, and form pacts with each other.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node scripts/smoke-test.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "game",
+    "multiplayer",
+    "action",
+    "canvas",
+    "socket.io",
+    "html5",
+    "coop",
+    "pvp"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.21.2",
+    "socket.io": "^4.8.1"
+  }
+}
